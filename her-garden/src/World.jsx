@@ -21,6 +21,7 @@ import { ReelDriver, ReelCamera, updateOverlay } from './night/Reel'
 import * as THREE from 'three'
 
 const QUALITY = {
+  mobile: { flowers: 0.35, grass: 30000, sprites: 70000, leaves: 35000, butterflies: 8, shadows: 512, dof: false },
   low: { flowers: 0.45, grass: 60000, sprites: 160000, leaves: 90000, butterflies: 14, shadows: 1024, dof: false },
   medium: { flowers: 0.7, grass: 100000, sprites: 260000, leaves: 160000, butterflies: 18, shadows: 2048, dof: false },
   high: { flowers: 1, grass: 140000, sprites: 380000, leaves: 240000, butterflies: 24, shadows: 2048, dof: true },
@@ -73,7 +74,7 @@ export default function World({ quality = 'high' }) {
       <Clouds />
       <Terrain />
       <Grass count={REEL ? Math.round(q.grass * 0.5) : q.grass} />
-      {REEL && !location.search.includes('nog') && <RealGrass />}
+      {REEL && !location.search.includes('nog') && <RealGrass blades={quality === 'mobile' ? 60000 : quality === 'low' ? 120000 : 200000} />}
       <LeafSprites count={q.leaves} />
       <SpriteFlowers count={q.sprites} />
       {/* hand-built 3D species are now a supporting cast; the photo library leads */}
@@ -89,7 +90,7 @@ export default function World({ quality = 'high' }) {
       <NightFlowers />
       <Fireflies />
       {REEL && <FireflyHearts />}
-      {FX && <EffectComposer multisampling={4}>
+      {FX && <EffectComposer multisampling={quality === 'mobile' ? 0 : 4}>
         {q.dof ? <DepthOfField worldFocusDistance={4.5} worldFocusRange={9} bokehScale={2.2} /> : <></>}
         <NightGrade />
         <Bloom mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.25} intensity={0.45} radius={0.65} />
