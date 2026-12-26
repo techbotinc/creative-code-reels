@@ -64,6 +64,40 @@ function build() {
   }
   timers.push(setTimeout(chirp, 800))
 
+  // soft piano-like music (synthesised, no audio file): a slow C-Am-F-G
+  // progression, warm pad chords under a gentle pentatonic melody
+  const CHORDS = [
+    [261.63, 329.63, 392.0],   // C
+    [220.0, 261.63, 329.63],   // Am
+    [174.61, 220.0, 261.63],   // F
+    [196.0, 246.94, 293.66],   // G
+  ]
+  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5] // C pentatonic
+  const mg = ctx.createGain(); mg.gain.value = 0.5; mg.connect(master)
+  const note = (freq, t, dur, vol, type = 'sine') => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), o2 = ctx.createOscillator(), g2 = ctx.createGain()
+    o.type = type; o.frequency.value = freq
+    o2.type = 'sine'; o2.frequency.value = freq * 2; g2.gain.value = 0.25 // soft harmonic, piano-ish
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.03)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    o.connect(g).connect(mg); o2.connect(g2).connect(g)
+    o.start(t); o.stop(t + dur + 0.1); o2.start(t); o2.stop(t + dur + 0.1)
+  }
+  let bar = 0, step = 2
+  const playBar = () => {
+    const t0 = ctx.currentTime + 0.05, chord = CHORDS[bar % CHORDS.length]
+    chord.forEach((f) => note(f, t0, 4.2, 0.05, 'triangle'))       // pad
+    note(chord[0] / 2, t0, 4.2, 0.06, 'triangle')                  // bass root
+    for (let i = 0; i < 4; i++) {                                  // melody, random walk
+      if (Math.random() < 0.22) continue                           // rests keep it calm
+      step = Math.max(0, Math.min(SCALE.length - 1, step + (Math.floor(Math.random() * 3) - 1)))
+      note(SCALE[step], t0 + i + Math.random() * 0.08, 1.6, 0.09)
+    }
+    bar++
+    timers.push(setTimeout(playBar, 4000))
+  }
+  playBar()
 }
 
 export function setAmbience(on) {

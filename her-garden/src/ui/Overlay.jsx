@@ -17,8 +17,8 @@ export default function Overlay() {
       <header className="bar">
         <span className="brand">Where flowers dream<small>Step into a world that blooms with life</small></span>
         <nav>
-          <button className="pill" onClick={toggleSound} aria-pressed={sound} title="Nature sounds">
-            {sound ? Icon.soundOn : Icon.soundOff}<span>{sound ? 'Sound on' : 'Sound off'}</span>
+          <button className="pill" onClick={toggleSound} aria-pressed={sound} title="Music and nature sounds">
+            {sound ? Icon.soundOn : Icon.soundOff}<span>{sound ? 'Music on' : 'Music'}</span>
           </button>
           <button className="pill icon" onClick={toggleFull} aria-label="Fullscreen" title="Fullscreen">{Icon.full}</button>
         </nav>
@@ -26,7 +26,7 @@ export default function Overlay() {
 
       <div className={`scroll-hint ${started && scrolled < 0.02 && !focus ? 'on' : ''}`}>
         <span className="track"><span className="dot" /></span>
-        <span>Scroll to wander · tap a flower</span>
+        <span>Swipe up to walk · drag to look · tap a flower</span>
       </div>
 
       <div className="journey" aria-hidden="true"><span style={{ transform: `scaleY(${scrolled})` }} /></div>

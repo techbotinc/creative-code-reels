@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { setAmbience } from '../audio/ambience'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { PATH, heightAt } from '../world/terrain'
@@ -121,6 +122,9 @@ export function ReelCamera() {
 
 /** titles for the reel (DOM, over the canvas) */
 export function ReelOverlay() {
+  const [music, setMusic] = useState(false)
+  const toggleMusic = () => { setAmbience(!music); setMusic(!music) }
+  const btn = { pointerEvents: 'auto', cursor: 'pointer', border: '1px solid rgba(255,255,255,.55)', background: 'rgba(30,20,10,.38)', color: '#fff', borderRadius: 999, padding: '10px 18px', font: '600 14px Manrope', letterSpacing: 0.4, backdropFilter: 'blur(6px)', textDecoration: 'none' }
   const sh = '0 2px 22px rgba(60,20,0,.45), 0 1px 3px rgba(0,0,0,.25)'
   return (
     <div id="reel-ov" style={{ position: 'fixed', left: 0, right: 0, top: 0, height: CODE ? SCENE_H : '100%', overflow: 'hidden', pointerEvents: 'none', color: '#fff', textAlign: 'center' }}>
@@ -132,6 +136,10 @@ export function ReelOverlay() {
         <div style={{ font: 'italic 500 31px/1.15 "Cormorant Garamond"', marginTop: 12 }}>so I coded her a garden<br />that never wilts</div>
       </div>
       <div id="r-wm" style={{ position: 'absolute', bottom: CODE ? 22 : 300, left: 0, right: 0, font: '600 17px Manrope', letterSpacing: 1.5, color: 'rgba(255,255,255,.62)', textShadow: '0 1px 6px rgba(0,0,0,.35)' }}>@arpita_techai</div>
+      <div style={{ position: 'absolute', bottom: CODE ? 64 : 36, left: 0, right: 0, display: 'flex', gap: 10, justifyContent: 'center' }}>
+        <button style={btn} onClick={toggleMusic} aria-pressed={music}>{music ? '♪ Music on' : '♪ Music'}</button>
+        <a style={btn} href="/">Interactive garden →</a>
+      </div>
     </div>
   )
 }

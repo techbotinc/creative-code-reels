@@ -82,7 +82,7 @@ export default function CameraDirector() {
       return null
     }
     const onDown = (e) => {
-      s.drag = { x: e.clientX, y: e.clientY, yaw: s.yawT, pitch: s.pitchT }
+      s.drag = { x: e.clientX, y: e.clientY, lastY: e.clientY, yaw: s.yawT, pitch: s.pitchT }
       s.moved = 0
       el.setPointerCapture?.(e.pointerId)
     }
@@ -91,7 +91,13 @@ export default function CameraDirector() {
         const dx = e.clientX - s.drag.x, dy = e.clientY - s.drag.y
         s.moved = Math.max(s.moved, Math.hypot(dx, dy))
         s.yawT = s.drag.yaw - dx * 0.004
-        s.pitchT = THREE.MathUtils.clamp(s.drag.pitch - dy * 0.003, -0.5, 0.45)
+        if (e.pointerType === 'touch') {
+          // one finger: swipe up/down walks through the garden, sideways looks around
+          if (s.intro >= 0.98) { s.pT = THREE.MathUtils.clamp(s.pT + (s.drag.lastY - e.clientY) * 0.00055, 0, 1); leaveFocus() }
+          s.drag.lastY = e.clientY
+        } else {
+          s.pitchT = THREE.MathUtils.clamp(s.drag.pitch - dy * 0.003, -0.5, 0.45)
+        }
         s.lastInput = live.time
         el.style.cursor = 'grabbing'
         return
